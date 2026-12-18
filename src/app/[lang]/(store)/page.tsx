@@ -294,7 +294,7 @@ export default async function HomePage() {
       ) : null,
 
     bestSellers: () =>
-      collections.bestSellers.length ? (
+      collections.bestSellers.length >= 4 ? (
         <Section key="bestSellers" id="home-best" title={t.home.bestTitle} href="/recherche?tri=meilleures-ventes" linkLabel={t.common.seeAll}><ProductRail products={collections.bestSellers} /></Section>
       ) : null,
 

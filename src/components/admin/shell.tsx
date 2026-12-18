@@ -33,10 +33,10 @@ export function AdminShell({ user, pendingOrders, children }: { user: { name: st
               <AdminNav pendingOrders={pendingOrders} isAdmin={isAdmin} onNavigate={() => setOpen(false)} />
             </SheetContent>
           </Sheet>
-          <div className="lg:hidden"><Logo href="/admin" /></div>
-          <div className="ms-auto">
+          <div className="min-w-0 lg:hidden"><Logo href="/admin" compact /></div>
+          <div className="ms-auto shrink-0">
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full p-1 pe-3 hover:bg-muted">
+              <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full p-1 sm:pe-3 hover:bg-muted">
                 <span className="flex size-8 items-center justify-center rounded-full bg-primary text-sm font-bold uppercase text-primary-foreground">{user.name[0]}</span>
                 <span className="hidden text-start text-sm sm:block">
                   <span className="block font-medium leading-4">{user.name}</span>

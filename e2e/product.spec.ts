@@ -3,8 +3,8 @@ import { findProduct } from "./catalog";
 
 for (const lang of ["fr", "ar"] as const) {
   const L = lang === "ar"
-    ? { buyNow: "اطلب الآن", wa: "اطلب عبر واتساب", specs: "المواصفات التقنية", checkout: /\/ar\/commande$/ }
-    : { buyNow: "Commander maintenant", wa: "Commander sur WhatsApp", specs: "Caractéristiques techniques", checkout: /\/commande$/ };
+    ? { buyNow: "أهدِ هذا الجهاز", wa: "اطلب عبر واتساب", specs: "المواصفات التقنية", checkout: /\/ar\/commande$/ }
+    : { buyNow: "Offrir cet appareil", wa: "Commander sur WhatsApp", specs: "Caractéristiques techniques", checkout: /\/commande$/ };
 
   test(`product page essentials (${lang})`, async ({ page }) => {
     const { slug, name } = await findProduct(page);
@@ -34,7 +34,7 @@ for (const lang of ["fr", "ar"] as const) {
     expect(products[0].aggregateRating).toBeUndefined();
   });
 
-  test(`buy now goes to the localized checkout (${lang})`, async ({ page, isMobile }) => {
+  test(`"offrir" goes to the localized checkout (${lang})`, async ({ page, isMobile }) => {
     test.skip(isMobile, "desktop buy box");
     const { slug } = await findProduct(page);
     await page.goto(`${lang === "ar" ? "/ar" : ""}/produit/${slug}`);
@@ -43,15 +43,15 @@ for (const lang of ["fr", "ar"] as const) {
   });
 }
 
-test("mobile shows the sticky purchase bar instead of the floating WhatsApp bubble", async ({ page, isMobile }) => {
+test("mobile shows the sticky gift bar instead of the floating WhatsApp bubble", async ({ page, isMobile }) => {
   test.skip(!isMobile, "mobile only");
   const { path } = await findProduct(page);
   await page.goto(path);
   const bar = page.locator(".has-sticky-cta");
   await expect(bar).toBeVisible();
   await expect(page.getByRole("link", { name: "WhatsApp", exact: true })).toBeHidden();
-  await bar.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await bar.getByRole("button", { name: "Offrir" }).click();
+  await expect(page).toHaveURL(/\/commande$/);
 });
 
 test("product pages hide the bottom navigation behind the sticky purchase bar", async ({ page, isMobile }) => {

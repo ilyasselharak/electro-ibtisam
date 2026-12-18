@@ -38,7 +38,7 @@ const guard = (ctx: GenericCtx<DataModel>) => ({
 
 export const createAuthOptions = (ctx: GenericCtx<DataModel>) =>
   ({
-    appName: "Sembella Home",
+    appName: "Electro Ibtisam",
     baseURL: process.env.SITE_URL,
     secret: process.env.BETTER_AUTH_SECRET,
     trustedOrigins: [

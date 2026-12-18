@@ -403,7 +403,7 @@ export function CheckoutForm({ defaults, config, whatsapp, bank }: Props) {
                     ))}
                   </fieldset>
                 </div>
-                <div>
+                <div className="px-2 sm:px-0">
                   <p className="mb-7 text-sm font-medium">{t.gift.previewTitle}</p>
                   <GiftTag
                     to={fmt(t.gift.previewTo, { name: recipientName.trim() || "…" })}

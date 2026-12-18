@@ -1,4 +1,4 @@
-// Sembella Home's own functions over the auth tables (called from the app via components.betterAuth.users.*).
+// Electro Ibtisam's own functions over the auth tables (called from the app via components.betterAuth.users.*).
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 

@@ -1,23 +1,40 @@
-# Electro Ibtisam — Ecommerce platform
+# Electro Ibtisam — l'électroménager à offrir à sa famille au Maroc
 
-Moroccan home-appliance store: customer storefront (French, MAD, cash on delivery) + full administration dashboard.
+Moroccan home-appliance store built around one idea: **a gift for the family**. A buyer who lives abroad (MRE) or in another city orders an appliance that is delivered to a parent, brother or sister in Morocco, with a card. French (default, unprefixed URLs) and Arabic (`/ar`, right-to-left).
 
-**Stack:** Next.js 16 (App Router, Turbopack) · React 19 · TypeScript strict · Tailwind CSS 4 · shadcn/ui · Convex (database, server functions, crons) · Better Auth (inside Convex) · Cloudinary · React Hook Form + Zod · TanStack Query · Zustand.
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS 4 · shadcn/ui · Convex (database, server functions, file storage, crons) · Better Auth (inside Convex) · Cloudinary (product photos) · React Hook Form + Zod · TanStack Query · Zustand.
+
+---
+
+## The gift idea, page by page
+
+- **Every product** can be ordered *Pour moi* or *À offrir* (switch on the product page and at checkout, *À offrir* by default).
+- **Gift checkout** asks for the recipient (name, Moroccan phone, city, address, optional relationship), the card message (French or Arabic, 240 characters, live preview), an option to keep item prices out of the parcel, and the buyer (name, Moroccan or international phone, optional e-mail, country of residence).
+- **Who pays:** the recipient on delivery (default), or the buyer by bank transfer. The transfer option only appears once bank details are saved in *Admin → Paramètres*; a transfer order stays *en attente de virement* and cannot move forward until staff click *Virement reçu*.
+- **Confirmation page:** two *Prévenir {prénom}* buttons open WhatsApp with a ready message in French or Arabic. Nothing is sent automatically. It also gives the buyer's **private tracking link**.
+- **Private tracking** `/suivi/<token>`: a 43-character random token, no login, `noindex`, `no-referrer`, `no-store`. It shows the steps (reçue, confirmée, expédiée, livrée), the card, the city and the recipient's first name, never the address or phone numbers. A wrong token is a 404. After delivery it shows the **photo du sourire** (only if the recipient agreed) and their thank-you note.
+- **Home** tells the story: who to give to, occasions (fête des mères, Aïd, mariage, déménagement, retour au bled) pointing to real categories, the five steps, delivery cities (from *Admin → Livraison*).
+- **Gift guides** `/idees-cadeaux` and `/ar/idees-cadeaux` (9 guides, by person and by occasion) with real in-stock products.
+- **Admin order page:** gift flag, recipient and buyer side by side, card message with *Imprimer la carte*, payment state, WhatsApp links (recipient notice and buyer), recipient consent checkbox, thank-you note, photo upload to Convex storage (refused without consent; unticking consent deletes the photo).
+
+Order creation is rate-limited in Convex (per phone and global). Staff and admin functions check the role in Convex.
 
 ---
 
 ## Quick start (local)
 
 ```bash
-cp .env.example .env.local    # fill the Cloudinary values
+cp .env.example .env.local    # fill the Cloudinary values if you want to upload new photos
 npm install
 npx convex dev                # links/creates the Convex deployment, writes CONVEX_* to .env.local, keeps functions in sync
 npx convex env set BETTER_AUTH_SECRET "$(openssl rand -base64 32)"
 npx convex env set SITE_URL http://localhost:3000
-npx convex env set CLOUDINARY_CLOUD_NAME …   # + CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
+npx convex env set CLOUDINARY_CLOUD_NAME …   # + CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET (optional)
 npm run import                # loads the 172 products, categories and brands (safe to run twice)
 npm run dev                   # http://localhost:3000 (keep `npx convex dev` running in another terminal)
 ```
+
+Without a Convex account, `CONVEX_AGENT_MODE=anonymous npx convex dev` runs a backend on this machine only.
 
 **New deployment, before the first sign-up:** open `<CONVEX_SITE_URL>/api/auth/convex/jwks` once. It creates the key that signs the sessions. Without it, the first sign-up creates several keys at the same time, Convex keeps an incomplete copy of them, and the new account is refused for a while.
 
@@ -27,7 +44,7 @@ To get into `/admin`: create a normal account at `/inscription`, then give it th
 npx convex run seed:promote '{"email":"you@example.com","role":"ADMIN"}'
 ```
 
-Products come from `src/data/catalog.json`, with their photos in `public/images/catalog`. Cloudinary is only needed to upload new photos from the admin.
+Products come from `src/data/catalog.json`, with their photos in `public/images/catalog`. Cloudinary is only needed to upload new product photos from the admin. Delivery photos go to Convex file storage.
 
 | Script | Purpose |
 |---|---|
@@ -35,6 +52,7 @@ Products come from `src/data/catalog.json`, with their photos in `public/images/
 | `npm run dev:convex` | `convex dev`: push functions and schema on every save |
 | `npm run typecheck` / `lint` | Route types + `tsc` (app and `convex/`), ESLint |
 | `npm run import` | Idempotent catalogue import (`convex run catalogImport:run`) |
+| `npx playwright test` | End-to-end tests (`E2E_PORT`, `E2E_ALLOW_ORDERS=1` and `E2E_ADMIN_EMAIL` / `E2E_ADMIN_PASSWORD` for the order and admin flows, on a local backend only) |
 
 ---
 
@@ -124,7 +142,7 @@ Vercel (or any Node.js 20.9+ host that supports Next.js 16).
 1. In the Convex dashboard, create a **production deploy key** and add it to Vercel as `CONVEX_DEPLOY_KEY`.
 2. Set the Vercel build command to `npx convex deploy --cmd 'npm run build'` (also set in `vercel.json`, which wins over the dashboard: without it the Convex functions are never deployed): it deploys the Convex functions and sets `NEXT_PUBLIC_CONVEX_URL` for the build. Also set `NEXT_PUBLIC_CONVEX_SITE_URL`, `NEXT_PUBLIC_SITE_URL` and the Cloudinary variables in Vercel.
 3. On the production Convex deployment set `BETTER_AUTH_SECRET` (new value), `SITE_URL` (public URL), the Cloudinary and Electro Darna variables (`npx convex env set NAME value --prod`).
-4. Import once: `npx convex run catalogImport:run --prod`, then create your account on the site and run `npx convex run seed:promote '{"email":"…","role":"ADMIN"}' --prod`.
+4. Open `https://<deployment>.convex.site/api/auth/convex/jwks` once (see above). Import once: `npx convex run catalogImport:run --prod`, then create your account on the site and run `npx convex run seed:promote '{"email":"…","role":"ADMIN"}' --prod`.
 5. **Cloudflare DNS/CDN (optional):** proxy `your domain` through Cloudflare (orange cloud), use SSL mode *Full (strict)*, and leave HTML uncached at the edge unless you add cache rules. Static assets under `/_next/static` are immutable.
 6. Submit `https://<your-domain>/sitemap.xml` in Google Search Console.
 
@@ -139,4 +157,6 @@ Vercel (or any Node.js 20.9+ host that supports Next.js 16).
 - Clean French URLs: `/categorie/…`, `/produit/…`, `/marque/…`, `/promotions`.
 - Fast by default: server components, ISR, AVIF/WebP via Cloudinary, `next/font` with swap, and `priority` set on LCP images.
 
-**Before launch:** add the legal identity (company name, RC, ICE, address) to the terms and the CNDP number to the privacy page in `src/lib/content/pages.ts` (French and Arabic), and set the real phone, WhatsApp, email, address, delivery fees and stock in the admin. Contact buttons stay hidden until their value is set.
+**Before launch (owner settings, all empty by default):** in *Admin → Paramètres*: phone, WhatsApp, e-mail, address, social links, announcement, bank details for transfers (holder, bank, RIB or IBAN, SWIFT, note); in *Admin → Livraison & paiement*: cities, fees, free-delivery thresholds and delays (until the settings are saved, the site says fees are confirmed by phone); real stock for each product (the import sets a placeholder stock).
+
+**Also before launch:** add the legal identity (company name, RC, ICE, address) to the terms and the CNDP number to the privacy page in `src/lib/content/pages.ts` (French and Arabic), and set the real phone, WhatsApp, email, address, delivery fees and stock in the admin. Contact buttons stay hidden until their value is set.
