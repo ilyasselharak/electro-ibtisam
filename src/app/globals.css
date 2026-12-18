@@ -1,0 +1,244 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-display);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-night: var(--night);
+  --color-night-foreground: var(--night-foreground);
+  --color-sun: var(--sun);
+  --color-sun-strong: var(--sun-strong);
+  --color-sky: var(--sky);
+  --color-mist: var(--mist);
+  --color-success: var(--success);
+  --color-success-strong: var(--success-strong);
+  --color-brand-strong: var(--brand-strong);
+  --color-rule: var(--rule);
+  --shadow-sheet: var(--shadow-sheet);
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ─── Electro Ibtisam brand tokens ─────────────────────────────
+   A gift tag on a Moroccan door: night blue for the words, saffron for the tag that says
+   "this is for someone". The saffron is spent on gifts only: the tag, the gift mode, the card. */
+:root {
+  --ink-base: #1c2559;
+  --brand: #1c2559;
+  --brand-strong: #111845;
+  --night: #1c2559;
+  --night-foreground: #f6f7ff;
+  --sun: #ffbe2e;
+  --sun-strong: #f2a900;
+  --sky: #e3e9fb;
+  --mist: #f3f5fd;
+  --rule: #d5dcf3;
+  --background: #ffffff;
+  --foreground: var(--ink-base);
+  --card: #ffffff;
+  --card-foreground: var(--ink-base);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink-base);
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: #e3e9fb;
+  --secondary-foreground: var(--ink-base);
+  --muted: #f3f5fd;
+  --muted-foreground: #4d5580;
+  --accent: #e3e9fb;
+  --accent-foreground: var(--ink-base);
+  --ink: var(--ink-base);
+  --ink-foreground: #f6f7ff;
+  --success: #12795a;
+  --success-strong: #0d6649;
+  --destructive: #b3261e;
+  --border: #dce2f4;
+  --input: #9aa3c8;
+  --ring: var(--ink-base);
+  --chart-1: #1c2559;
+  --chart-2: #6f7fc4;
+  --chart-3: #12795a;
+  --chart-4: #8a90ad;
+  --chart-5: #f2a900;
+  --radius: 0.75rem;
+  --shadow-card: none;
+  --shadow-lift: 0 18px 40px -20px rgb(28 37 89 / 0.35);
+  --shadow-sheet: 0 1px 0 rgb(28 37 89 / 0.12);
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--ink-base);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f3f5fd;
+  --sidebar-accent-foreground: var(--ink-base);
+  --sidebar-border: #dce2f4;
+  --sidebar-ring: var(--ink-base);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+@layer base {
+  h1, h2, h3, h4 {
+    @apply font-heading tracking-tight;
+  }
+  ::selection {
+    background: var(--sun);
+    color: var(--night);
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* On dark surfaces the ring turns saffron so it stays visible. */
+  .bg-night :focus-visible, .bg-ink :focus-visible {
+    outline-color: var(--sun);
+  }
+}
+
+/* Headline voice: Lemonada, round and generous, the same smile in Latin and Arabic. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+/*
+ * The gift tag: the one bold shape of the site. A saffron label with a clipped corner end and a
+ * punched hole, as on a parcel. The hole sits on the start side, so it flips in Arabic.
+ */
+.gift-tag {
+  --tag-notch: 1.6rem;
+  position: relative;
+  background: var(--sun);
+  color: var(--night);
+  border-radius: 0.9rem;
+  clip-path: polygon(var(--tag-notch) 0, 100% 0, 100% 100%, var(--tag-notch) 100%, 0 calc(100% - var(--tag-notch)), 0 var(--tag-notch));
+  padding-inline-start: calc(var(--tag-notch) + 1.4rem);
+}
+html[dir="rtl"] .gift-tag {
+  clip-path: polygon(0 0, calc(100% - var(--tag-notch)) 0, 100% var(--tag-notch), 100% calc(100% - var(--tag-notch)), calc(100% - var(--tag-notch)) 100%, 0 100%);
+}
+.gift-tag::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--tag-notch) * 0.55);
+  top: 50%;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-top: -0.475rem;
+  border-radius: 999px;
+  background: var(--tag-hole, #ffffff);
+  box-shadow: inset 0 0 0 3px var(--night);
+}
+.gift-tag-tilt { transform: rotate(-3deg); }
+html[dir="rtl"] .gift-tag-tilt { transform: rotate(3deg); }
+
+/* Ruled lines of the card message, written in the display face. */
+.card-lines {
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(2rem - 1px), rgb(28 37 89 / 0.22) calc(2rem - 1px), rgb(28 37 89 / 0.22) 2rem);
+  line-height: 2rem;
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8;
+}
+
+/* Figures of prices and sizes. */
+@utility price {
+  font-variant-numeric: lining-nums proportional-nums;
+}
+
+/* Room for the mobile bottom navigation (64px + safe area). */
+@utility pb-bottom-nav {
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.prose-store {
+  @apply text-[15px] leading-7 text-foreground/85;
+}
+.prose-store p { @apply mb-4; }
+.prose-store ul { @apply mb-4 list-disc ps-5; }
+.prose-store li { @apply mb-1; }
+.prose-store h2, .prose-store h3 { @apply mt-6 mb-3 font-semibold text-foreground; }
+
+/* ─── Arabic (RTL) ─────────────────────────────────────────
+   Both families draw Arabic. Tight tracking would break joined letterforms, and Arabic needs
+   more line height than the Latin headings. */
+html:lang(ar) * {
+  letter-spacing: 0 !important;
+}
+html:lang(ar) :is(h1, h2, h3, .display) {
+  line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
