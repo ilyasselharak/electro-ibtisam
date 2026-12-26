@@ -89,6 +89,7 @@ convex/
   admin.ts                  Back-office queries (STAFF/ADMIN checked in every function)
   products.ts, taxonomy.ts, orders.ts, settings.ts, users.ts   Mutations
   electrodarna.ts, crons.ts Electro Darna catalog link: clone products, stock sync every 15 min
+  darnaOrders.ts            Sends each new order to the Electro Darna admin
   lib/cloudinary.ts         Signed Cloudinary uploads/deletes (Web Crypto; also used by Next)
   catalogImport.ts          Catalogue import (`npm run import`)
   seed.ts                   Gives a role to an existing account (`seed:promote`)
@@ -132,6 +133,8 @@ Upload flow: the browser asks `/api/admin/uploads` for a signature (staff only),
 ## Electro Darna link
 
 `/admin/electrodarna` lists Electro Darna's products and clones them (images copied to Cloudinary). The stock of cloned products is synced every 15 minutes by a Convex cron, or on demand with *Synchroniser le stock*. Convex env: `ELECTRODARNA_API_URL` (Electro Darna's `.convex.site` URL) and `ELECTRODARNA_API_KEY` (= `CATALOG_SHARE_KEY` in Electro Darna's Convex env).
+
+Each new order is also sent to the Electro Darna admin (`convex/darnaOrders.ts`), with retries for about 39 hours if it does not answer. Convex env (not Vercel): `ELECTRODARNA_ORDERS_URL` (full URL of its order endpoint) and `ELECTRODARNA_ORDERS_KEY` (this shop's own key). Without them nothing is sent and the shop works as usual. To send orders placed before the keys were set (safe to repeat, `since` in ms): `npx convex run darnaOrders:resend '{"since":1798250000000}' --prod`.
 
 ---
 
