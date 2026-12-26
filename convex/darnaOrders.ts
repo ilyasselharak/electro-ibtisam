@@ -20,7 +20,14 @@ const dh = (centimes: number) => centimes / 100;
 
 /** Request body for Electro Darna. For a gift, `customer` is the recipient: the person who gets the parcel. */
 export function toDarnaOrder(o: Doc<"orders">) {
-  const note = [o.customerNote, o.gift?.message && `Message de la carte cadeau : ${o.gift.message}`].filter(Boolean).join("\n");
+  const note = [
+    // The person to call is the buyer, not the recipient.
+    o.kind === "GIFT" && o.buyer && `CADEAU offert par ${o.buyer.name}, ${o.buyer.phone}.`,
+    o.customerNote,
+    o.gift?.message && `Message de la carte cadeau : ${o.gift.message}`,
+    o.feeToConfirm && "Frais de livraison à confirmer avec le client.",
+  ]
+    .filter(Boolean).join("\n");
   return {
     number: o.number,
     createdAt: o._creationTime,

@@ -38,6 +38,10 @@ test("amounts are sent in DH and fields the order lacks are left out", () => {
   });
 });
 
+test("a delivery fee still to confirm is said in the note", () => {
+  expect(toDarnaOrder({ ...order, feeToConfirm: true }).customer.note).toBe("Frais de livraison à confirmer avec le client.");
+});
+
 test("email and customer note are sent when present", () => {
   const { customer } = toDarnaOrder({ ...order, email: "client@example.com", customerNote: "Appeler avant" });
   expect(customer).toMatchObject({ email: "client@example.com", note: "Appeler avant" });
@@ -54,5 +58,5 @@ test("gift paid by transfer: the recipient is the customer and the card message 
   });
   expect(body.paymentMethod).toBe("bank_transfer");
   expect(body.customer.name).toBe("Client Test");
-  expect(body.customer.note).toBe("Livrer le matin\nMessage de la carte cadeau : Bonne fête maman");
+  expect(body.customer.note).toBe("CADEAU offert par Acheteur Test, +33600000000.\nLivrer le matin\nMessage de la carte cadeau : Bonne fête maman");
 });
